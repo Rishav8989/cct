@@ -1,0 +1,111 @@
+f,Zone,District,PC No.,PC Name,AC No.,AC Name,Priority,Sequence,Team code,Coordinator,Team Strength,Survey Status,AC Start Date (Actual),AC Closure Date (Actual),No of Days,"Fetched from ""Daily_Remarks""",,Team Type,AC Type,Questionnaire Status,Questionnaire Link,Questionnaire QC
+1,Garhwal,Uttarkashi,1,Tehri Garhwal,1,Purola,P1,4,"UTF036, UTF061",Manish Awasthi,6,Completed,28 Nov 2026,4 Dec 2026,,"T36 will start today 28/11/26
+T61will on 2 Dev 2026",#REF!,Local,,Pending,,
+2,Garhwal,Uttarkashi,1,Tehri Garhwal,2,Yamunotri,P1,3,"UTF091, UTF080","Rishav, Sony Amar",5,Completed,25 Nov 2026,4 Dec 2026,,T91 will 0n 25 Nov 2026,#REF!,Local,,Pending,,
+3,Garhwal,Uttarkashi,1,Tehri Garhwal,3,Gangotri,P1,1,"UTF053, UTF071, UTF093, UTF060","Manish Awasthi, Piyush Anand, Aakriti",6,Completed,12 Oct 2026,1 Dec 2026,,"On 15th Oct marked pending, as team left/ fired, 23 Oct ongoing with the new T71 team.
+team 4 agent sleft job. 26 Oct .T71 fired due to bad performance . T93 started on 11 nov. T93 fired due to bad performance (16 Nov 26). T93 team started again on (18 Nov 2026).  T93 Team is fired 24/11/26 due lag in work
+T60 will on 27/11/26",#REF!,Local,,Pending,,
+4,Garhwal,Chamoli,2,Garhwal,4,Badrinath,P1,4,UTF061,Manish Awasthi,6,Completed,15 Nov 2026,22 Nov 2026,,,#REF!,Local,,Pending,,
+5,Garhwal,Chamoli,2,Garhwal,5,Tharali,P1,1,"UTF096, UTF061, UTF104","Sony Amar, Manish Awasthi",6,Completed,14 Nov 2026,30 Nov 2026,,"T-96 joined on 14 Nov.  
+19th Nov-Team left the job without informing 
+T-61 will start on 24 Nov.
+T-104 started on 26/11/26
+T104 team is fired because of bad performance on 28/11/26",#REF!,Local,,Pending,,
+6,Garhwal,Chamoli,2,Garhwal,6,Karnprayag,P1,3,UTF061,Amit Kumar Bharti,6,Completed,3 Nov 2026,13 Nov 2026,,,#REF!,Local,,Pending,,
+7,Garhwal,Rudraprayag,2,Garhwal,7,Kedarnath,P1,3,UTF036,Manish Awasthi,6,Completed,17 Nov 2026,26 Nov 2026,,,#REF!,Local,,Pending,,
+8,Garhwal,Rudraprayag,2,Garhwal,8,Rudraprayag,P1,2,"UTF036, UTF105, UTF080","Manish Awasthi, Rishav, Sony Amar",6,Completed,5 Dec 2026,14 Dec 2026,,"T105 will start on 5/12/26
+T80 will start on 6/12/26",#REF!,Local,,Pending,,
+9,Garhwal,Tehri Garhwal,1,Tehri Garhwal,9,Ghanshali,P1,1,UTF036,Amit Kumar Bharti,6,Completed,12 Oct 2026,25 Oct 2026,,,#REF!,Local,,Pending,,
+10,Garhwal,Tehri Garhwal,2,Garhwal,10,Devprayag,P2,2,"UTF073, UTF061, UTF091","Manish Awasthi, Piyush Anand, Rishav",6,Ongoing,13 Dec 2026,,,On 23rd Oct team fired Due to misbehaviour. ,#REF!,Local,,Pending,,
+11,Garhwal,Tehri Garhwal,2,Garhwal,11,Narendranagar,P3,2,UTF022,Jai Gupta,5,Completed,21 Oct 2026,31 Oct 2026,,,#REF!,Local,,Pending,,
+12,Garhwal,Tehri Garhwal,1,Tehri Garhwal,12,Pratapnagar,P3,1,"UTF048, UTF036, UTF061","Amit Kumar Bharti, Manish Awasthi",6,Completed,6 Dec 2026,11 Dec 2026,,T36 & 61 will start on 6/12/26,#REF!,Local,,Pending,,
+13,Garhwal,Tehri Garhwal,1,Tehri Garhwal,13,Tehri,P1,1,"UTF054, UTF058, UTF065, UTF060","Jai Gupta, Amit Kumar Bharti, Aakriti",6,Completed,12 Oct 2026,25 Nov 2026,,"On 15th Oct marked pending, as team left/ fired
+T65 2nd oct team fired due to lowperformance. 
+T60 will start 24/11/26",#REF!,Local,,Pending,,
+14,Garhwal,Tehri Garhwal,1,Tehri Garhwal,14,Dhanolti,P3,1,UTF022,Jai Gupta,6,Completed,12 Oct 2026,20 Oct 2026,,,#REF!,Local,,Pending,,
+15,Garhwal,Dehradun,1,Tehri Garhwal,15,Chakrata,P1,1,"UTF059, UTF075, UTF089, UTF103, UTF048","Biswa Shanti, Jishnu, Rishav, Sony Amar",6,Ongoing,15 Oct 2026,,,"T75 team started sampling on 25th oct and left on the same day in evening. T89 start on 10 nov.
+T89 Team is fired because of bad performance on 19th Nov
+T103 team started on 24/11/26
+T103 team is fire due misbehavoir with driver while drunk on 28/11/26
+T48 will start on 11/12/26",#REF!,Local,,Pending,,
+16,Garhwal,Dehradun,1,Tehri Garhwal,16,Vikasnagar,P1,2,UTF060,Aakriti,6,Completed,24 Oct 2026,30 Oct 2026,,,#REF!,Local,,Pending,,
+17,Garhwal,Dehradun,1,Tehri Garhwal,17,Sahaspur,P3,3,UTF060,Aakriti,6,Completed,1 Nov 2026,7 Nov 2026,,,#REF!,Local,,Pending,,
+18,Garhwal,Dehradun,5,Haridwar,18,Dharampur,P1,1,"UTF037, UTF070, UTF060","Aakriti, Sony Amar",6,Completed,12 Oct 2026,16 Nov 2026,,"On 14th Oct, marked pending, as team left/ fired, T70 started on 20th Oct 2026. 1 Nove -Due to low team strenth marked pending ",#REF!,Local,,Pending,,
+2,Garhwal,Dehradun,1,Tehri Garhwal,19,Raipur,P1,1,"UTF072, UTF084, UTF060","Amit Kumar Bharti, Aakriti",5,Completed,23 Oct 2026,22 Nov 2026,,,#REF!,Local,,Pending,,
+20,Garhwal,Dehradun,1,Tehri Garhwal,20,Rajpur Road,P1,1,"UTF060, UTF025, UTF038","Aakriti, Rishav",6,Ongoing,13 Dec 2026,,,,#REF!,Local,,Pending,,
+21,Garhwal,Dehradun,1,Tehri Garhwal,21,Dehradun Cantt.,P1,3,UTF046,Aakriti,5,Completed,2 Dec 2026,11 Dec 2026,,T46 will start on 02 Dec 2026,#REF!,Local,,Pending,,
+22,Garhwal,Dehradun,1,Tehri Garhwal,22,Mussoorie,P1,1,UTF061,Piyush Anand,6,Completed,15 Oct 2026,23 Oct 2026,,,#REF!,Local,,Pending,,
+23,Garhwal,Dehradun,5,Haridwar,23,Doiwala,P1,1,UTF038,Maroti Kokane,6,Completed,12 Oct 2026,22 Oct 2026,,,#REF!,Local,,Pending,,
+24,Garhwal,Dehradun,5,Haridwar,24,Rishikesh,P1,2,"UTF067, UTF038","Amit Kumar Bharti, Maroti Kokane",5,Completed,17 Oct 2026,2 Nov 2026,,"On 18th Oct Marked pending, as team left/fired (2 agent was doing sampling)",#REF!,Local,,Pending,,
+25,Garhwal,Haridwar,5,Haridwar,25,Hardwar,P1,1,"UTF066, UTF080","Maroti Kokane, Manish Awasthi",5,Completed,17 Oct 2026,15 Nov 2026,,"On 23rd Oct, team fired, due to performance. 31 oct T80 start sampling
+
+T80 - Team left without informing coordinator.",#REF!,Local,,Pending,,
+26,Garhwal,Haridwar,5,Haridwar,26,B.H.E.L. ranipur,P3,3,UTF038,Jishnu,5,Completed,4 Nov 2026,14th Nov 2026,,,#REF!,Local,,Pending,,
+27,Garhwal,Haridwar,5,Haridwar,27,Jwalapur,P1,3,UTF046,Aakriti,6,Completed,11 Nov 2026,20 Nov 2026,,,#REF!,Local,,Pending,,
+28,Garhwal,Haridwar,5,Haridwar,28,Bhagwanpur,P1,4,UTF046,Aakriti,6,Completed,22 Nov 2026,30 Nov 2026,,T46 started on 22/11/26,#REF!,Local,,Pending,,
+29,Garhwal,Haridwar,5,Haridwar,29,Jhabrera,P1,1,"UTF064, UTF038","Biswa Shanti, Jishnu",6,Completed,16 Oct 2026,21 Nov 2026,,T64 fired due to performance issue. Team not doing proper sampling. ,#REF!,Local,,Pending,,
+30,Garhwal,Haridwar,5,Haridwar,30,Pirankaliyar,P1,1,"UTF085, UTF080","Amit Kumar Bharti, Manish Awasthi",6,Completed,4 Nov 2026,28 Nov 2026,,"4th Nov, 1st day-TL said agents left out, will arrange the team. marked innactive. ",#REF!,Local,,Pending,,
+31,Garhwal,Haridwar,5,Haridwar,31,Roorkee,P1,2,UTF038,Jishnu,6,Completed,23 Nov 2026,2 Dec 2026,,T38 started on 23/11/26,#REF!,Local,,Pending,,
+32,Garhwal,Haridwar,5,Haridwar,32,Khanpur,P1,1,UTF091,Jishnu,5,Completed,11 Nov 2026,23 Nov 2026,,,#REF!,Local,,Pending,,
+33,Garhwal,Haridwar,5,Haridwar,33,Manglore,P1,1,"UTF077, UTF086, UTF101, UTF048","Amit Kumar Bharti, Jai Gupta, Rishav, Sony Amar",6,Completed,4 Nov 2026,9 Dec 2026,,"T77 - Team fired due to fraud sampling. 
+T86 left without sampling on the first day . 
+T101 starts on 20th Nov  
+T101 Team released on 22 Nov 26
+T48 will on 2 Dev 2026",#REF!,Local,,Pending,,
+34,Garhwal,Haridwar,5,Haridwar,34,Laksar,P3,1,"UTF046, UTF061","Biswa Shanti, Manish Awasthi",6,Ongoing,13 Dec 2026,,,"2 team members, put it iss on hold on 21st OCt. ",#REF!,Local,,Pending,,
+35,Garhwal,Haridwar,5,Haridwar,35,Hardwar Rural,P3,2,UTF046,Maroti Kokane,6,Completed,31 Oct 2026,10 Nov 2026,,,#REF!,Local,,Pending,,
+36,Garhwal,Pauri Garhwal,2,Garhwal,36,Yamkeshwar,P1,1,"UTF057, UTF038, UTF091","Sony Amar, Rishav",6,Completed,4 Dec 2026,11 Dec 2026,,"Marked pending on 20th Oct, due to low strength of 2 members 
+T38 started on 3/12/26
+T91 started on 5/12/26",#REF!,Local,,Pending,,
+37,Garhwal,Pauri Garhwal,2,Garhwal,37,Pauri,P1,2,UTF048,Amit Kumar Bharti,5,Completed,29 Oct 2026,10 Nov 2026,,,#REF!,Local,,Pending,,
+38,Garhwal,Pauri Garhwal,2,Garhwal,38,Srinagar,P1,2,UTF057,Sony Amar,6,Completed,1 Nov 2026,13 Nov 2026,,,#REF!,Local,,Pending,,
+39,Garhwal,Pauri Garhwal,2,Garhwal,39,Chaubattakhal,P1,3,UTF057,Sony Amar,5,Completed,15 Nov 2026,24 Nov 2026,,,#REF!,Local,,Pending,,
+40,Garhwal,Pauri Garhwal,2,Garhwal,40,Lansdowne,P1,1,"UTF090, UTF097, UTF098, UTF048","Aakriti, Sony Amar, Manish Awasthi",6,Completed,11 Nov 2026,30 Nov 2026,,"Team started the survey on 11th Nov, 12th Nov - team is not reponding to calls and left the job without informing
+T97- Due to low team strenght team did local sampling.  Team left the job on 14th Nov
+T98- team joined on 15 Nov 2026, Now team left the job 17 Nov 2026.
+T48 started on 21/11/26",#REF!,Local,,Pending,,
+41,Garhwal,Pauri Garhwal,2,Garhwal,41,Kotdwar,P1,3,UTF048,Manish Awasthi,6,Completed,12 Nov 2026,19 Nov 2026,,,#REF!,Local,,Pending,,
+42,Kumaon,Pithoragarh,3,Almora,42,Dharchula,P1,4,UTF063,Manish Awasthi,6,Completed,26 Nov 2026,4 Dec 2026,,T63 started on 26/11/26,#REF!,Local,,Pending,,
+43,Kumaon,Pithoragarh,3,Almora,43,Didihat,P1,1,"UTF095, UTF043, UTF063, UTF083","Sony Amar, Manish Awasthi, Aakriti",6,Ongoing,15 Dec 2026,,,"T43 started on 3/12/26
+T63 will start on 6/12/26",#REF!,Local,,Pending,,
+44,Kumaon,Pithoragarh,3,Almora,44,Pithoragarh,P1,5,"UTF062, UTF095","Aakriti, Sony Amar",4,Completed,26 Nov 2026,6 Dec 2026,,"T62 started on 26/11/26
+T95 will start on 02/12/26",#REF!,Local,,Pending,,
+45,Kumaon,Pithoragarh,3,Almora,45,Gangolihat,P1,1,UTF092,Manish Awasthi,6,Completed,11 Nov 2026,2 Dec 2026,,T92 started on 11/11/26,#REF!,Local,,Pending,,
+46,Kumaon,Bageshwar,3,Almora,46,Kapkot,P1,4,"UTF043, UTF083","Sony Amar, Aakriti",6,Completed,4 Dec 2026,13 Dec 2026,,"T- 43 started on 24/11/26
+T83 started on 4/12/26",#REF!,Local,,Pending,,
+47,Kumaon,Bageshwar,3,Almora,47,Bageshwar,P2,1,"UTF078, UTF088, UTF094, UTF062","Piyush Anand, Rishav, Sony Amar",6,Completed,30 Oct 2026,9 Dec 2026,,"T88 team is fired on 06 Dec 2026
+T88 team is fired on 06/12/26, due to taking low samples 
+T62 will start on 8/12/26",#REF!,Local,,Pending,,
+48,Kumaon,Almora,3,Almora,48,Dwarahat,P1,1,"UTF088, UTF102, UTF094","Jishnu, Rishav, Aakriti",6,Completed,7 Nov 2026,3 Dec 2026,,"T88 started on 7th Nov
+T88 moved to Bageshwar 21 Nov 26
+T102 team will start on 22 Nov 26
+T94 will start on 02/12/26",#REF!,Local,,Pending,,
+49,Kumaon,Almora,3,Almora,49,Salt,P1,1,UTF074,Sony Amar,6,Completed,25 Oct 2026,7 Nov 2026,,,#REF!,Local,,Pending,,
+50,Kumaon,Almora,3,Almora,50,Ranikhet,P1,3,"UTF083, UTF094, UTF095",Aakriti,6,Completed,5 Dec 2026,13 Dec 2026,,"T83 started on 23/11/26
+T94 Will start on 04 Dec 2026
+T95 will start on 8/12/26",#REF!,Local,,Pending,,
+51,Kumaon,Almora,3,Almora,51,Someshwar (s.c.),P1,1,UTF094,Aakriti,6,Completed,14 Nov 2026,30 Nov 2026,,T94 started on 14/11/26,#REF!,Local,,Pending,,
+52,Kumaon,Almora,3,Almora,52,Almora,P1,2,"UTF079, UTF043","Aakriti, Sony Amar",6,Completed,30 Oct 2026,22 Nov 2026,,"Team not willing to work , marked pending on 2nd nov",#REF!,Local,,Pending,,
+53,Kumaon,Almora,3,Almora,53,Jageshwar,P1,2,"UTF043, UTF036","Jai Gupta, Manish Awasthi",6,Ongoing,14 Dec 2026,,,,#REF!,Local,,Pending,,
+54,Kumaon,Champawat,3,Almora,54,Lohaghat,P1,1,"UTF055, UTF062","Manish Awasthi, Sony Amar",6,Completed,13 Oct 2026,24 Nov 2026,,"Team fired due to fraud. 
+T62 will on 23 Nov 26.",#REF!,Local,,Pending,,
+55,Kumaon,Champawat,3,Almora,55,Champawat,P1,1,UTF043,Jai Gupta,6,Completed,12 Oct 2026,31 Oct 2026,,"On 18th Oct Marked pending, as team left/fired (2 agent was doing sampling)",#REF!,Local,,Pending,,
+56,Kumaon,Nainital,4,Nainital-udhamsingh Nagar,56,Lalkuwa,P3,1,"UTF050, UTF063, UTF083","Maroti Kokane, Jai Gupta, Aakriti",6,Ongoing,11 Dec 2026,,,"On 13th Oct marked pending, as team left/ fired, T63 started sampling from 05 Nov.  on 13th Asked team to move Nainital AC.
+T43 & T62 will start on 11/12/26",#REF!,Local,,Pending,,
+57,Kumaon,Nainital,4,Nainital-udhamsingh Nagar,57,Bhimtal,P2,1,"UTF083, UTF042, UTF099","Manish Awasthi, Aakriti",5,Completed,1 Nov 2026,15 Nov 2026,,"T42 - 4Ooct start 
+Team is Fired
+T99 ",#REF!,Local,,Pending,,
+58,Kumaon,Nainital,4,Nainital-udhamsingh Nagar,58,Nainital,P1,2,UTF063,Manish Awasthi,6,Completed,14 Nov 2026,24 Nov 2026,,,#REF!,Local,,Pending,,
+59,Kumaon,Nainital,4,Nainital-udhamsingh Nagar,59,Haldwani,P2,1,UTF083,Aakriti,6,Completed,3 Nov 2026,17 Nov 2026,,,#REF!,,,Pending,,
+60,Kumaon,Nainital,4,Nainital-udhamsingh Nagar,60,Kaladhungi,P1,1,UTF042,Piyush Anand,6,Completed,12 Oct 2026,25 Oct 2026,,"On 13th Oct marked pending, as team left/ fired",#REF!,,,Pending,,
+61,Kumaon,Nainital,2,Garhwal,61,Ramnagar,P3,2,UTF022,Aakriti,6,Completed,4 Nov 2026,15 Nov 2026,,,#REF!,,,Pending,,
+62,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,62,Jaspur,P1,2,UTF042,Piyush Anand,5,Completed,26 Oct 2026,2 Nov 2026,,,#REF!,,,Pending,,
+63,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,63,Kashipur,P1,1,"UTF081, UTF062","Maroti Kokane, Sony Amar",6,Completed,31 Oct 2026,14th Nov 2026,,Team is fired due to performance issue.,#REF!,,,Pending,,
+64,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,64,Bajpur,P1,2,UTF062,Manish Awasthi,6,Completed,1 Nov 2026,7 Nov 2026,,,#REF!,,,Pending,,
+65,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,65,Gadarpur,P1,1,"UTF082, UTF062","Manish Awasthi, Sony Amar",6,Completed,1 Nov 2026,21 Nov 2026,,T82 has been fired on 4th Oct. Due to performance issues. ,#REF!,,,Pending,,
+66,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,66,Rudrapur,P1,1,"UTF062, UTF046","Manish Awasthi, Aakriti",5,Ongoing,14 Dec 2026,,,,#REF!,,,Pending,,
+67,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,67,Kichha,P3,3,UTF022,Aakriti,5,Completed,17 Nov 2026,24 Nov 2026,,,#REF!,,,Pending,,
+68,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,68,Sitarganj,P1,1,"UTF069, UTF062","Sony Amar, Manish Awasthi",6,Completed,20 Oct 2026,30 Oct 2026,,"Marked pending on 20th Oct, due to low strength of 2 members 
+23rd Oct team left job",#REF!,,,Pending,,
+69,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,69,Nanak matta,P1,1,"UTF063, UTF095","Manish Awasthi, Aakriti",6,Ongoing,15 Dec 2026,,,,#REF!,,,Pending,,
+70,Kumaon,Udham Singh Nagar,4,Nainital-udhamsingh Nagar,70,Khatima,P1,2,"UTF063, UTF094","Manish Awasthi, Aakriti",5,Ongoing,15 Dec 2026,,,,#REF!,,,Pending,,

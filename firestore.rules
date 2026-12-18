@@ -1,0 +1,940 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedSuperUser() {
+      return isSignedIn()
+        && request.auth.token.email in ['rishavpapaji@gmail.com', 'rishav@kamakhyaanalytics.com'];
+    }
+
+    function userDocExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function emailToId(email) {
+      return email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function hasRoleAssignment() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/roleAssignments/$(emailToId(request.auth.token.email)));
+    }
+
+    function roleAssignmentDoc() {
+      return get(/databases/$(database)/documents/roleAssignments/$(emailToId(request.auth.token.email))).data;
+    }
+
+    function hasActiveRoleAssignment() {
+      return hasRoleAssignment() && roleAssignmentDoc().active == true;
+    }
+
+    function isSuperUser() {
+      return isBootstrappedSuperUser()
+        || (hasActiveRoleAssignment() && roleAssignmentDoc().role == 'super_admin')
+        || (!hasRoleAssignment() && isSignedIn() && userDocExists() && userDoc().role == 'super_admin');
+    }
+
+    // Strict active roleAssignment sheet grant checks:
+    // - super_admin always has full access
+    // - state_head defaults to true unless explicitly revoked (canAccessCapiSheet == false) by Super User
+    // - coordinator must be explicitly granted true
+    function roleAssignmentCapiGrant() {
+      return hasActiveRoleAssignment()
+        && (
+          roleAssignmentDoc().role == 'super_admin'
+          || (
+            roleAssignmentDoc().role == 'state_head'
+            && (!('canAccessCapiSheet' in roleAssignmentDoc()) || roleAssignmentDoc().canAccessCapiSheet == true)
+          )
+          || (
+            roleAssignmentDoc().role == 'coordinator'
+            && 'canAccessCapiSheet' in roleAssignmentDoc()
+            && roleAssignmentDoc().canAccessCapiSheet == true
+          )
+        );
+    }
+
+    function roleAssignmentPlanningGrant() {
+      return hasActiveRoleAssignment()
+        && (
+          roleAssignmentDoc().role == 'super_admin'
+          || (
+            roleAssignmentDoc().role == 'state_head'
+            && (!('canEditPlanningSheet' in roleAssignmentDoc()) || roleAssignmentDoc().canEditPlanningSheet == true)
+          )
+          || (
+            roleAssignmentDoc().role == 'coordinator'
+            && 'canEditPlanningSheet' in roleAssignmentDoc()
+            && roleAssignmentDoc().canEditPlanningSheet == true
+          )
+        );
+    }
+
+    function currentUserState() {
+      return isSuperUser()
+        ? 'ALL'
+        : hasActiveRoleAssignment()
+          ? roleAssignmentDoc().state
+          : (userDocExists() && 'state' in userDoc() ? userDoc().state : '');
+    }
+
+    function isNationalHead() {
+      return isSuperUser()
+        || (hasActiveRoleAssignment() && roleAssignmentDoc().role == 'state_head' && roleAssignmentDoc().state == 'ALL')
+        || (!hasRoleAssignment() && isSignedIn() && userDocExists() && userDoc().role == 'state_head' && 'state' in userDoc() && userDoc().state == 'ALL');
+    }
+
+    function isStateHead() {
+      return isSuperUser()
+        || (hasActiveRoleAssignment() && roleAssignmentDoc().role == 'state_head')
+        || (!hasRoleAssignment() && isSignedIn() && userDocExists() && userDoc().role == 'state_head');
+    }
+
+    function isStateHeadFor(targetState) {
+      return isNationalHead()
+        || (isStateHead() && targetState is string && targetState.size() >= 2 && currentUserState() == targetState);
+    }
+
+    function isCoordinator() {
+      return isSignedIn() && (
+        (hasActiveRoleAssignment()
+          && roleAssignmentDoc().role == 'coordinator'
+          && roleAssignmentDoc().coordinatorName is string
+          && roleAssignmentDoc().coordinatorName.size() > 0)
+        || (!hasRoleAssignment()
+          && userDocExists()
+          && userDoc().role == 'coordinator'
+          && userDoc().coordinatorName is string
+          && userDoc().coordinatorName.size() > 0)
+      );
+    }
+
+    function currentCoordinatorName() {
+      return hasActiveRoleAssignment()
+        ? roleAssignmentDoc().coordinatorName
+        : userDoc().coordinatorName;
+    }
+
+    function isCoordinatorFor(targetState, coordName) {
+      return isCoordinator()
+        && targetState is string && targetState.size() >= 2
+        && currentUserState() == targetState
+        && currentCoordinatorName() == coordName;
+    }
+
+    function hasCapiCoordinatorGrant() {
+      return isSignedIn()
+        && hasActiveRoleAssignment()
+        && roleAssignmentDoc().role == 'coordinator'
+        && roleAssignmentDoc().coordinatorName is string
+        && roleAssignmentDoc().coordinatorName.size() > 0
+        && 'canAccessCapiSheet' in roleAssignmentDoc()
+        && roleAssignmentDoc().canAccessCapiSheet == true;
+    }
+
+    function canAccessCapiFor(targetState) {
+      return isSuperUser()
+        || (
+          isStateHeadFor(targetState)
+          && (!hasRoleAssignment() || roleAssignmentCapiGrant())
+        )
+        || (
+          hasCapiCoordinatorGrant()
+          && targetState is string
+          && targetState.size() >= 2
+          && currentUserState() == targetState
+        );
+    }
+
+    function hasPlanningEditGrant() {
+      return isSignedIn()
+        && hasActiveRoleAssignment()
+        && roleAssignmentDoc().role == 'coordinator'
+        && roleAssignmentDoc().coordinatorName is string
+        && roleAssignmentDoc().coordinatorName.size() > 0
+        && 'canEditPlanningSheet' in roleAssignmentDoc()
+        && roleAssignmentDoc().canEditPlanningSheet == true;
+    }
+
+    function canViewPlanningFor(targetState) {
+      return isStateHeadFor(targetState)
+        || (
+          isCoordinator()
+          && targetState is string
+          && targetState.size() >= 2
+          && currentUserState() == targetState
+        );
+    }
+
+    function canEditPlanningFor(targetState) {
+      return isSuperUser()
+        || (
+          isStateHeadFor(targetState)
+          && (!hasRoleAssignment() || roleAssignmentPlanningGrant())
+        )
+        || (
+          hasPlanningEditGrant()
+          && targetState is string
+          && targetState.size() >= 2
+          && currentUserState() == targetState
+        );
+    }
+
+    function canReadSheetTab(workbook, targetState) {
+      return (workbook == 'capi' && canAccessCapiFor(targetState))
+        || (workbook == 'planning' && canViewPlanningFor(targetState));
+    }
+
+    function canWriteSheetTab(workbook, targetState) {
+      return (workbook == 'capi' && canAccessCapiFor(targetState))
+        || (workbook == 'planning' && canEditPlanningFor(targetState));
+    }
+
+    function isValidEmailStr(val) {
+      return val is string && val.size() >= 3 && val.size() <= 200;
+    }
+
+    function isValidStateStr(val) {
+      return val is string && val.size() >= 2 && val.size() <= 80;
+    }
+
+    function isValidProofUrl(val) {
+      return val is string
+        && val.size() <= 1000
+        && (
+          val == ''
+          || val.matches('^https?://[^\\s]+$')
+          || val.matches('^/api/proofs/[0-9a-fA-F\\-]+\\.(jpg|png|webp|gif)$')
+        );
+    }
+
+    function isValidHttpUrl(val) {
+      return val is string
+        && val.size() <= 500
+        && (val == '' || val.matches('^https?://[^\\s]+$'));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'state', 'coordinatorName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'state', 'coordinatorName', 'canAccessCapiSheet', 'canEditPlanningSheet', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidEmailStr(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['super_admin', 'state_head', 'coordinator']
+        && isValidStateStr(data.state)
+        && (data.state != 'ALL' || data.role in ['super_admin', 'state_head'])
+        && data.coordinatorName is string && data.coordinatorName.size() <= 120
+        && (!('canAccessCapiSheet' in data) || data.canAccessCapiSheet is bool)
+        && (!('canEditPlanningSheet' in data) || data.canEditPlanningSheet is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoleAssignment(data) {
+      return data.keys().hasAll(['email', 'role', 'state', 'coordinatorName', 'active', 'assignedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'role', 'state', 'coordinatorName', 'active', 'canAccessCapiSheet', 'canEditPlanningSheet', 'assignedByUid', 'createdAt', 'updatedAt'])
+        && isValidEmailStr(data.email)
+        && data.role in ['super_admin', 'state_head', 'coordinator']
+        && isValidStateStr(data.state)
+        && (data.state != 'ALL' || data.role in ['super_admin', 'state_head'])
+        && data.coordinatorName is string && data.coordinatorName.size() <= 120
+        && data.active is bool
+        && (!('canAccessCapiSheet' in data) || data.canAccessCapiSheet is bool)
+        && (!('canEditPlanningSheet' in data) || data.canEditPlanningSheet is bool)
+        && isValidId(data.assignedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentRecord(data) {
+      return data.keys().hasAll([
+          'state', 'srNo', 'employeeCode', 'teamCode', 'agentName', 'status',
+          'projectArea', 'levels', 'reJoiningDate', 'exitDate',
+          'coordinatorName', 'attendance', 'additionalRemark',
+          'pendingContract', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'srNo', 'employeeCode', 'teamCode', 'agentName', 'status',
+          'projectArea', 'levels', 'reJoiningDate', 'exitDate',
+          'coordinatorName', 'attendance', 'additionalRemark',
+          'pendingContract', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.srNo is number && data.srNo >= 1 && data.srNo <= 100000
+        && data.employeeCode is string && data.employeeCode.size() >= 2 && data.employeeCode.size() <= 40 && data.employeeCode.matches('^[A-Za-z0-9_\\-]+$')
+        && data.teamCode is string && data.teamCode.size() <= 32
+        && data.agentName is string && data.agentName.size() <= 120
+        && data.status in ['Active', 'Inactive', '']
+        && data.projectArea is string && data.projectArea.size() <= 80
+        && data.levels in ['Team Leader', 'Field Associate', '']
+        && data.reJoiningDate is string && data.reJoiningDate.size() <= 32
+        && data.exitDate is string && data.exitDate.size() <= 32
+        && data.coordinatorName is string && data.coordinatorName.size() <= 120
+        && data.attendance is map && data.attendance.size() <= 31
+        && data.attendance.keys().hasOnly(['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'])
+        && data.additionalRemark is string && data.additionalRemark.size() <= 500
+        && data.pendingContract is number && (data.pendingContract == 0 || data.pendingContract == 1)
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReimbursement(data) {
+      return data.keys().hasAll([
+          'state', 'coordinatorName', 'agentCode', 'agentName', 'teamCode', 'category',
+          'expenseDate', 'amount', 'description', 'receiptRef', 'status',
+          'reviewNote', 'submittedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'coordinatorName', 'agentCode', 'agentName', 'teamCode', 'category',
+          'expenseDate', 'amount', 'description', 'receiptRef',
+          'proofUrl', 'proofType', 'proofName',
+          'status', 'reviewNote', 'submittedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.coordinatorName is string && data.coordinatorName.size() >= 1 && data.coordinatorName.size() <= 120
+        && data.agentCode is string && data.agentCode.size() <= 40
+        && data.agentName is string && data.agentName.size() <= 120
+        && data.teamCode is string && data.teamCode.size() <= 32
+        && data.category in ['Travel / Fuel', 'Lodging & Meals', 'Mobile & Data', 'Stationery & Print', 'Other']
+        && data.expenseDate is string && data.expenseDate.size() >= 4 && data.expenseDate.size() <= 32
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.receiptRef is string && data.receiptRef.size() <= 100
+        && (!('proofUrl' in data) || isValidProofUrl(data.proofUrl))
+        && (!('proofType' in data) || data.proofType in ['', 'upload', 'link'])
+        && (!('proofName' in data) || (data.proofName is string && data.proofName.size() <= 160))
+        && data.status in ['Pending', 'Approved', 'Rejected']
+        && data.reviewNote is string && data.reviewNote.size() <= 300
+        && isValidId(data.submittedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAllowance(data) {
+      return data.keys().hasAll([
+          'state', 'coordinatorName', 'agentCode', 'agentName', 'teamCode', 'allowanceType',
+          'effectiveDate', 'amount', 'notes', 'status', 'reviewNote',
+          'submittedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'coordinatorName', 'agentCode', 'agentName', 'teamCode', 'allowanceType',
+          'effectiveDate', 'amount', 'notes',
+          'proofUrl', 'proofType', 'proofName',
+          'status', 'reviewNote', 'submittedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.coordinatorName is string && data.coordinatorName.size() >= 1 && data.coordinatorName.size() <= 120
+        && data.agentCode is string && data.agentCode.size() <= 40
+        && data.agentName is string && data.agentName.size() <= 120
+        && data.teamCode is string && data.teamCode.size() <= 32
+        && data.allowanceType in ['Daily Field Allowance', 'Team Leader Stipend', 'Internet & Phone', 'Travel Allowance', 'Special Incentive']
+        && data.effectiveDate is string && data.effectiveDate.size() >= 4 && data.effectiveDate.size() <= 32
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000
+        && data.notes is string && data.notes.size() <= 300
+        && (!('proofUrl' in data) || isValidProofUrl(data.proofUrl))
+        && (!('proofType' in data) || data.proofType in ['', 'upload', 'link'])
+        && (!('proofName' in data) || (data.proofName is string && data.proofName.size() <= 160))
+        && data.status in ['Pending', 'Approved', 'Rejected']
+        && data.reviewNote is string && data.reviewNote.size() <= 300
+        && isValidId(data.submittedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMorningUpdate(data) {
+      return data.keys().hasAll([
+          'state', 'updateDate', 'teamCode', 'coordinatorName',
+          'operationalRemarks', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'updateDate', 'teamCode', 'coordinatorName',
+          'operationalRemarks', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.updateDate is string && data.updateDate.size() >= 4 && data.updateDate.size() <= 32
+        && data.teamCode is string && data.teamCode.size() >= 2 && data.teamCode.size() <= 32
+        && data.coordinatorName is string && data.coordinatorName.size() <= 120
+        && data.operationalRemarks is string && data.operationalRemarks.size() <= 500
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCapiEntry(data) {
+      return data.keys().hasAll([
+          'state', 'acNo', 'acName', 'caste', 'category',
+          'castePercentage', 'totalVoterByCaste', 'totalVotersPerAc',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'acNo', 'acName', 'caste', 'category',
+          'castePercentage', 'totalVoterByCaste', 'totalVotersPerAc',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.acNo is number && data.acNo >= 1 && data.acNo <= 5000
+        && data.acName is string && data.acName.size() >= 1 && data.acName.size() <= 120
+        && data.caste is string && data.caste.size() >= 1 && data.caste.size() <= 120
+        && data.category in ['GEN', 'SC', 'ST', 'OBC', 'MIN', '']
+        && data.castePercentage is number && data.castePercentage >= 0 && data.castePercentage <= 100
+        && data.totalVoterByCaste is number && data.totalVoterByCaste >= 0 && data.totalVoterByCaste <= 50000000
+        && data.totalVotersPerAc is number && data.totalVotersPerAc >= 0 && data.totalVotersPerAc <= 50000000
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlanningEntry(data) {
+      return data.keys().hasAll([
+          'state', 'srNo', 'zone', 'district', 'pcNo', 'pcName', 'acNo', 'acName',
+          'priority', 'sequence', 'teamCode', 'coordinator', 'teamStrength', 'surveyStatus',
+          'acStartDate', 'acClosureDate', 'noOfDays', 'dailyRemarks', 'teamType', 'acType',
+          'questionnaireStatus', 'questionnaireLink', 'questionnaireQc',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'state', 'srNo', 'zone', 'district', 'pcNo', 'pcName', 'acNo', 'acName',
+          'priority', 'sequence', 'teamCode', 'coordinator', 'teamStrength', 'surveyStatus',
+          'acStartDate', 'acClosureDate', 'noOfDays', 'dailyRemarks', 'teamType', 'acType',
+          'questionnaireStatus', 'questionnaireLink', 'questionnaireQc',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.srNo is number && data.srNo >= 1 && data.srNo <= 10000
+        && data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 60
+        && data.district is string && data.district.size() >= 1 && data.district.size() <= 80
+        && data.pcNo is number && data.pcNo >= 0 && data.pcNo <= 1000
+        && data.pcName is string && data.pcName.size() <= 100
+        && data.acNo is number && data.acNo >= 1 && data.acNo <= 5000
+        && data.acName is string && data.acName.size() >= 1 && data.acName.size() <= 120
+        && data.priority in ['P1', 'P2', 'P3', '']
+        && data.sequence is number && data.sequence >= 0 && data.sequence <= 1000
+        && data.teamCode is string && data.teamCode.size() <= 200
+        && data.coordinator is string && data.coordinator.size() <= 240
+        && data.teamStrength is number && data.teamStrength >= 0 && data.teamStrength <= 100
+        && data.surveyStatus in ['Completed', 'Ongoing', 'Pending', 'On Hold']
+        && data.acStartDate is string && data.acStartDate.size() <= 40
+        && data.acClosureDate is string && data.acClosureDate.size() <= 40
+        && data.noOfDays is number && data.noOfDays >= 0 && data.noOfDays <= 3650
+        && data.dailyRemarks is string && data.dailyRemarks.size() <= 1500
+        && data.teamType is string && data.teamType.size() <= 40
+        && data.acType is string && data.acType.size() <= 40
+        && data.questionnaireStatus in ['Pending', 'In Progress', 'Approved', 'Completed', '']
+        && isValidHttpUrl(data.questionnaireLink)
+        && data.questionnaireQc in ['Pending', 'Pass', 'Rework', '']
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSheetTab(data) {
+      return data.keys().hasAll([
+          'workbook', 'state', 'tabName', 'headers', 'rows',
+          'sourceFileName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workbook', 'state', 'tabName', 'headers', 'rows',
+          'sourceFileName', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.workbook in ['capi', 'planning']
+        && isValidStateStr(data.state) && data.state != 'ALL'
+        && data.tabName is string && data.tabName.size() >= 1 && data.tabName.size() <= 80
+        && data.headers is list && data.headers.size() >= 1 && data.headers.size() <= 40
+        && data.rows is list && data.rows.size() <= 500
+        && data.sourceFileName is string && data.sourceFileName.size() <= 120
+        && isValidId(data.updatedByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isSuperUser() || isNationalHead() || (isStateHead() && existing().state == currentUserState()));
+      allow list: if isSuperUser() || isNationalHead() || (isStateHead() && existing().state == currentUserState());
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            request.auth.uid == userId
+            && incoming().uid == request.auth.uid
+            && incoming().email == request.auth.token.email
+            && (
+              (hasActiveRoleAssignment()
+                && incoming().role == roleAssignmentDoc().role
+                && incoming().state == roleAssignmentDoc().state
+                && incoming().coordinatorName == roleAssignmentDoc().coordinatorName
+                && (!('canAccessCapiSheet' in incoming()) || incoming().canAccessCapiSheet == roleAssignmentCapiGrant())
+                && (!('canEditPlanningSheet' in incoming()) || incoming().canEditPlanningSheet == roleAssignmentPlanningGrant()))
+              || (!hasRoleAssignment()
+                && incoming().role == 'coordinator'
+                && incoming().state == 'Uttarakhand'
+                && incoming().coordinatorName == ''
+                && (!('canAccessCapiSheet' in incoming()) || incoming().canAccessCapiSheet == false)
+                && (!('canEditPlanningSheet' in incoming()) || incoming().canEditPlanningSheet == false))
+            )
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            request.auth.uid == userId
+            && incoming().email == existing().email
+            && (
+              (
+                incoming().role == existing().role
+                && incoming().state == existing().state
+                && incoming().coordinatorName == existing().coordinatorName
+                && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+              )
+              || (
+                hasActiveRoleAssignment()
+                && incoming().role == roleAssignmentDoc().role
+                && incoming().state == roleAssignmentDoc().state
+                && incoming().coordinatorName == roleAssignmentDoc().coordinatorName
+                && (!('canAccessCapiSheet' in incoming()) || incoming().canAccessCapiSheet == roleAssignmentCapiGrant())
+                && (!('canEditPlanningSheet' in incoming()) || incoming().canEditPlanningSheet == roleAssignmentPlanningGrant())
+              )
+            )
+          )
+        );
+
+      allow delete: if isSuperUser() && isValidId(userId);
+    }
+
+    // --- Collection: /roleAssignments/{assignmentId} ---
+    // Super User can manage ALL roles (super_admin, state_head, coordinator) including toggling State Head permissions.
+    // State Head can ONLY manage coordinator records inside their assigned state (NEVER state_head or super_admin).
+    match /roleAssignments/{assignmentId} {
+      allow get: if isSignedIn()
+        && isValidId(assignmentId)
+        && (
+          isSuperUser()
+          || isNationalHead()
+          || (isStateHead() && existing().state == currentUserState())
+          || assignmentId == emailToId(request.auth.token.email)
+        );
+
+      allow list: if isSuperUser()
+        || isNationalHead()
+        || (isStateHead() && existing().state == currentUserState())
+        || (isSignedIn() && resource.data.email == request.auth.token.email);
+
+      allow create: if isSignedIn()
+        && isValidId(assignmentId)
+        && isValidRoleAssignment(incoming())
+        && incoming().assignedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            isStateHead()
+            && incoming().role == 'coordinator'
+            && (isNationalHead() || incoming().state == currentUserState())
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(assignmentId)
+        && isValidRoleAssignment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().assignedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            isStateHead()
+            && existing().role == 'coordinator'
+            && incoming().role == 'coordinator'
+            && (
+              isNationalHead()
+              || (existing().state == currentUserState() && incoming().state == currentUserState())
+            )
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(assignmentId)
+        && (
+          isSuperUser()
+          || (
+            isStateHead()
+            && existing().role == 'coordinator'
+            && (isNationalHead() || existing().state == currentUserState())
+          )
+        );
+    }
+
+    // --- Collection: /agents/{agentId} ---
+    match /agents/{agentId} {
+      allow get: if isSignedIn()
+        && isValidId(agentId)
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(agentId)
+        && isValidAgentRecord(incoming())
+        && isStateHeadFor(incoming().state)
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(agentId)
+        && isValidAgentRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          isNationalHead()
+          || (isStateHeadFor(existing().state) && incoming().state == existing().state)
+          || (
+            isCoordinatorFor(existing().state, existing().coordinatorName)
+            && incoming().state == existing().state
+            && incoming().coordinatorName == existing().coordinatorName
+            && incoming().diff(existing()).affectedKeys().hasOnly(['attendance', 'additionalRemark', 'updatedByUid', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(agentId) && isStateHeadFor(existing().state);
+    }
+
+    // --- Collection: /reimbursements/{claimId} ---
+    match /reimbursements/{claimId} {
+      allow get: if isSignedIn()
+        && isValidId(claimId)
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(claimId)
+        && isValidReimbursement(incoming())
+        && incoming().submittedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isStateHeadFor(incoming().state)
+          || (
+            isCoordinatorFor(incoming().state, incoming().coordinatorName)
+            && incoming().status == 'Pending'
+            && incoming().reviewNote == ''
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(claimId)
+        && isValidReimbursement(incoming())
+        && incoming().submittedByUid == existing().submittedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isNationalHead()
+          || (isStateHeadFor(existing().state) && incoming().state == existing().state)
+          || (
+            isCoordinatorFor(existing().state, existing().coordinatorName)
+            && incoming().state == existing().state
+            && existing().status == 'Pending'
+            && incoming().coordinatorName == existing().coordinatorName
+            && incoming().status == 'Pending'
+            && incoming().reviewNote == existing().reviewNote
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'agentCode', 'agentName', 'teamCode', 'category', 'expenseDate',
+              'amount', 'description', 'receiptRef', 'proofUrl', 'proofType', 'proofName', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(claimId)
+        && (
+          isStateHeadFor(existing().state)
+          || (isCoordinatorFor(existing().state, existing().coordinatorName) && existing().status == 'Pending')
+        );
+    }
+
+    // --- Collection: /allowances/{allowanceId} ---
+    match /allowances/{allowanceId} {
+      allow get: if isSignedIn()
+        && isValidId(allowanceId)
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(allowanceId)
+        && isValidAllowance(incoming())
+        && incoming().submittedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isStateHeadFor(incoming().state)
+          || (
+            isCoordinatorFor(incoming().state, incoming().coordinatorName)
+            && incoming().status == 'Pending'
+            && incoming().reviewNote == ''
+          )
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(allowanceId)
+        && isValidAllowance(incoming())
+        && incoming().submittedByUid == existing().submittedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isNationalHead()
+          || (isStateHeadFor(existing().state) && incoming().state == existing().state)
+          || (
+            isCoordinatorFor(existing().state, existing().coordinatorName)
+            && incoming().state == existing().state
+            && existing().status == 'Pending'
+            && incoming().coordinatorName == existing().coordinatorName
+            && incoming().status == 'Pending'
+            && incoming().reviewNote == existing().reviewNote
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'agentCode', 'agentName', 'teamCode', 'allowanceType', 'effectiveDate',
+              'amount', 'notes', 'proofUrl', 'proofType', 'proofName', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(allowanceId)
+        && (
+          isStateHeadFor(existing().state)
+          || (isCoordinatorFor(existing().state, existing().coordinatorName) && existing().status == 'Pending')
+        );
+    }
+
+    // --- Collection: /morningUpdates/{updateId} ---
+    match /morningUpdates/{updateId} {
+      allow get: if isSignedIn()
+        && isValidId(updateId)
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isStateHeadFor(existing().state)
+          || isCoordinatorFor(existing().state, existing().coordinatorName)
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(updateId)
+        && isValidMorningUpdate(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isStateHeadFor(incoming().state)
+          || isCoordinatorFor(incoming().state, incoming().coordinatorName)
+        );
+
+      allow update: if isSignedIn()
+        && isValidId(updateId)
+        && isValidMorningUpdate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().state == existing().state
+        && incoming().updateDate == existing().updateDate
+        && incoming().teamCode == existing().teamCode
+        && (
+          isNationalHead()
+          || isStateHeadFor(existing().state)
+          || (
+            isCoordinatorFor(existing().state, existing().coordinatorName)
+            && incoming().coordinatorName == existing().coordinatorName
+            && incoming().diff(existing()).affectedKeys().hasOnly(['operationalRemarks', 'updatedByUid', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(updateId) && isStateHeadFor(existing().state);
+    }
+
+    // --- Collection: /capiInputEntries/{entryId} ---
+    match /capiInputEntries/{entryId} {
+      allow get: if isSignedIn()
+        && isValidId(entryId)
+        && canAccessCapiFor(existing().state);
+
+      allow list: if isSignedIn()
+        && canAccessCapiFor(existing().state);
+
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidCapiEntry(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && canAccessCapiFor(incoming().state);
+
+      allow update: if isSignedIn()
+        && isValidId(entryId)
+        && isValidCapiEntry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            canAccessCapiFor(existing().state)
+            && incoming().state == existing().state
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'acNo', 'acName', 'caste', 'category',
+              'castePercentage', 'totalVoterByCaste', 'totalVotersPerAc',
+              'updatedByUid', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(entryId)
+        && canAccessCapiFor(existing().state);
+    }
+
+    // --- Collection: /planningEntries/{entryId} ---
+    match /planningEntries/{entryId} {
+      allow get: if isSignedIn()
+        && isValidId(entryId)
+        && canViewPlanningFor(existing().state);
+
+      allow list: if isSignedIn()
+        && canViewPlanningFor(existing().state);
+
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidPlanningEntry(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && canEditPlanningFor(incoming().state);
+
+      allow update: if isSignedIn()
+        && isValidId(entryId)
+        && isValidPlanningEntry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          isSuperUser()
+          || (
+            canEditPlanningFor(existing().state)
+            && incoming().state == existing().state
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'srNo', 'zone', 'district', 'pcNo', 'pcName', 'acNo', 'acName',
+              'priority', 'sequence', 'teamCode', 'coordinator', 'teamStrength', 'surveyStatus',
+              'acStartDate', 'acClosureDate', 'noOfDays', 'dailyRemarks', 'teamType', 'acType',
+              'questionnaireStatus', 'questionnaireLink', 'questionnaireQc',
+              'updatedByUid', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn()
+        && isValidId(entryId)
+        && canEditPlanningFor(existing().state);
+    }
+
+    // --- Collection: /sheetTabs/{tabId} ---
+    match /sheetTabs/{tabId} {
+      allow get: if isSignedIn()
+        && isValidId(tabId)
+        && canReadSheetTab(existing().workbook, existing().state);
+
+      allow list: if isSignedIn()
+        && canReadSheetTab(existing().workbook, existing().state);
+
+      allow create: if isSignedIn()
+        && isValidId(tabId)
+        && isValidSheetTab(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && canWriteSheetTab(incoming().workbook, incoming().state);
+
+      allow update: if isSignedIn()
+        && isValidId(tabId)
+        && isValidSheetTab(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().workbook == existing().workbook
+        && incoming().state == existing().state
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && canWriteSheetTab(existing().workbook, existing().state)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tabName', 'headers', 'rows', 'sourceFileName', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && isValidId(tabId)
+        && canWriteSheetTab(existing().workbook, existing().state);
+    }
+  }
+}

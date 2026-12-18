@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix CCT Uttarakhand Tracker",
+  "description": "Role-based workforce attendance and coordinator roster console mapped from the CCT Uttarakhand tracking sheet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

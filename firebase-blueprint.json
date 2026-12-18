@@ -1,0 +1,418 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account with assigned operational role, state scope, and optional coordinator mapping.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "state_head", "coordinator"]
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "coordinatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "canAccessCapiSheet": {
+          "type": "boolean"
+        },
+        "canEditPlanningSheet": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "state", "coordinatorName", "createdAt", "updatedAt"]
+    },
+    "RoleAssignment": {
+      "title": "RoleAssignment",
+      "description": "Email-to-role, state scope, and coordinator directory entry managed by National/State Heads.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "state_head", "coordinator"]
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "coordinatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "canAccessCapiSheet": {
+          "type": "boolean"
+        },
+        "canEditPlanningSheet": {
+          "type": "boolean"
+        },
+        "assignedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "state", "coordinatorName", "active", "assignedByUid", "createdAt", "updatedAt"]
+    },
+    "AgentRecord": {
+      "title": "AgentRecord",
+      "description": "State-scoped workforce roster and daily December 2026 attendance record.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "srNo": {
+          "type": "number"
+        },
+        "employeeCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_\\-]+$"
+        },
+        "teamCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "agentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Inactive", ""]
+        },
+        "projectArea": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "levels": {
+          "type": "string",
+          "enum": ["Team Leader", "Field Associate", ""]
+        },
+        "reJoiningDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "exitDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "coordinatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "attendance": {
+          "type": "object"
+        },
+        "additionalRemark": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "pendingContract": {
+          "type": "number"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "state",
+        "srNo",
+        "employeeCode",
+        "teamCode",
+        "agentName",
+        "status",
+        "projectArea",
+        "levels",
+        "reJoiningDate",
+        "exitDate",
+        "coordinatorName",
+        "attendance",
+        "additionalRemark",
+        "pendingContract",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReimbursementRecord": {
+      "title": "ReimbursementRecord",
+      "description": "State-scoped coordinator or agent field expense reimbursement claim.",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "coordinatorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "agentCode": { "type": "string", "maxLength": 40 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "teamCode": { "type": "string", "maxLength": 32 },
+        "category": {
+          "type": "string",
+          "enum": ["Travel / Fuel", "Lodging & Meals", "Mobile & Data", "Stationery & Print", "Other"]
+        },
+        "expenseDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "receiptRef": { "type": "string", "maxLength": 100 },
+        "proofUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https?://[^\\s]+|/api/proofs/[0-9a-fA-F\\-]+\\.(jpg|png|webp|gif))$"
+        },
+        "proofType": { "type": "string", "enum": ["", "upload", "link"] },
+        "proofName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "submittedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "state", "coordinatorName", "agentCode", "agentName", "teamCode", "category",
+        "expenseDate", "amount", "description", "receiptRef", "status",
+        "reviewNote", "submittedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "AllowanceRecord": {
+      "title": "AllowanceRecord",
+      "description": "State-scoped coordinator or agent field allowance entry.",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "coordinatorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "agentCode": { "type": "string", "maxLength": 40 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "teamCode": { "type": "string", "maxLength": 32 },
+        "allowanceType": {
+          "type": "string",
+          "enum": ["Daily Field Allowance", "Team Leader Stipend", "Internet & Phone", "Travel Allowance", "Special Incentive"]
+        },
+        "effectiveDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "amount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "proofUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https?://[^\\s]+|/api/proofs/[0-9a-fA-F\\-]+\\.(jpg|png|webp|gif))$"
+        },
+        "proofType": { "type": "string", "enum": ["", "upload", "link"] },
+        "proofName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "submittedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "state", "coordinatorName", "agentCode", "agentName", "teamCode", "allowanceType",
+        "effectiveDate", "amount", "notes", "status", "reviewNote",
+        "submittedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "MorningUpdateRecord": {
+      "title": "MorningUpdateRecord",
+      "description": "Date- and state-scoped operational remarks entry for an active field team; all team/AC columns are derived from active teams.",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "updateDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "teamCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "coordinatorName": { "type": "string", "maxLength": 120 },
+        "operationalRemarks": { "type": "string", "maxLength": 500 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "state", "updateDate", "teamCode", "coordinatorName",
+        "operationalRemarks", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "CapiInputEntry": {
+      "title": "CapiInputEntry",
+      "description": "State-scoped Assembly Constituency caste and voter demographic entry from the CAPI Input Sheet, accessible strictly to State Heads and explicitly selected Coordinators.",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "acNo": { "type": "number" },
+        "acName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "caste": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["GEN", "SC", "ST", "OBC", "MIN", ""] },
+        "castePercentage": { "type": "number" },
+        "totalVoterByCaste": { "type": "number" },
+        "totalVotersPerAc": { "type": "number" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "state", "acNo", "acName", "caste", "category", "castePercentage",
+        "totalVoterByCaste", "totalVotersPerAc", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "PlanningSheetEntry": {
+      "title": "PlanningSheetEntry",
+      "description": "State-scoped Assembly Constituency Baseline CAPI Survey planning row; viewable by state team and editable strictly by State Heads and selected Coordinators.",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "srNo": { "type": "number" },
+        "zone": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "pcNo": { "type": "number" },
+        "pcName": { "type": "string", "maxLength": 100 },
+        "acNo": { "type": "number" },
+        "acName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "priority": { "type": "string", "enum": ["P1", "P2", "P3", ""] },
+        "sequence": { "type": "number" },
+        "teamCode": { "type": "string", "maxLength": 200 },
+        "coordinator": { "type": "string", "maxLength": 240 },
+        "teamStrength": { "type": "number" },
+        "surveyStatus": { "type": "string", "enum": ["Completed", "Ongoing", "Pending", "On Hold"] },
+        "acStartDate": { "type": "string", "maxLength": 40 },
+        "acClosureDate": { "type": "string", "maxLength": 40 },
+        "noOfDays": { "type": "number" },
+        "dailyRemarks": { "type": "string", "maxLength": 1500 },
+        "teamType": { "type": "string", "maxLength": 40 },
+        "acType": { "type": "string", "maxLength": 40 },
+        "questionnaireStatus": { "type": "string", "enum": ["Pending", "In Progress", "Approved", "Completed", ""] },
+        "questionnaireLink": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https?://[^\\s]+)$"
+        },
+        "questionnaireQc": { "type": "string", "enum": ["Pending", "Pass", "Rework", ""] },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "state", "srNo", "zone", "district", "pcNo", "pcName", "acNo", "acName",
+        "priority", "sequence", "teamCode", "coordinator", "teamStrength", "surveyStatus",
+        "acStartDate", "acClosureDate", "noOfDays", "dailyRemarks", "teamType", "acType",
+        "questionnaireStatus", "questionnaireLink", "questionnaireQc",
+        "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "CustomSheetTab": {
+      "title": "CustomSheetTab",
+      "description": "Additional worksheet tab attached to a state's CAPI Input Sheet or Planning Sheet workbook (imported from multi-tab Excel .xlsx or CSV files, or created inline).",
+      "type": "object",
+      "properties": {
+        "workbook": { "type": "string", "enum": ["capi", "planning"] },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tabName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "headers": { "type": "array", "items": { "type": "string" } },
+        "rows": { "type": "array", "items": { "type": "object" } },
+        "sourceFileName": { "type": "string", "maxLength": 120 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workbook", "state", "tabName", "headers", "rows", "sourceFileName",
+        "updatedByUid", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile with role, assigned state scope, coordinator name, and sheet access grants."
+    },
+    "/roleAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/RoleAssignment" },
+      "description": "Centralized Access Control directory mapping email addresses to Super User, State Head, or Coordinator roles and sheet access grants."
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentRecord" },
+      "description": "State-scoped CCT India agent records with daily attendance map and reporting coordinator."
+    },
+    "/reimbursements/{claimId}": {
+      "schema": { "$ref": "#/entities/ReimbursementRecord" },
+      "description": "State-scoped field reimbursement claims submitted by coordinators and reviewed by their State Head."
+    },
+    "/allowances/{allowanceId}": {
+      "schema": { "$ref": "#/entities/AllowanceRecord" },
+      "description": "State-scoped field allowance entries submitted by coordinators and reviewed by their State Head."
+    },
+    "/morningUpdates/{updateId}": {
+      "schema": { "$ref": "#/entities/MorningUpdateRecord" },
+      "description": "State- and date-scoped morning update operational remarks per active team."
+    },
+    "/capiInputEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/CapiInputEntry" },
+      "description": "State-scoped Assembly Constituency CAPI demographic entries restricted to Super Users, authorized State Heads, and designated Coordinators."
+    },
+    "/planningEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/PlanningSheetEntry" },
+      "description": "State-scoped Baseline CAPI Survey Planning Sheet rows viewable within state and editable strictly by Super Users, authorized State Heads, and selected Coordinators."
+    },
+    "/sheetTabs/{tabId}": {
+      "schema": { "$ref": "#/entities/CustomSheetTab" },
+      "description": "Additional worksheet tabs imported into CAPI Input Sheet or Planning Sheet workbooks, inheriting the parent workbook's read/write permissions."
+    }
+  }
+}
